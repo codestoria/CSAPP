@@ -48,7 +48,7 @@ In C and C++, multidimensional arrays are stored in main memory in **row-major o
 Consider an $N \times N$ matrix `a` of `double`-precision floating-point numbers (each `double` is **8 bytes**), running on a system with a **32-byte cache block** (which holds $32 / 8 = 4$ `double`s):
 
 - **Row-wise traversal** (`a[i][0]`, `a[i][1]`, `a[i][2]`, ...): Visits adjacent memory addresses sequentially (**Stride-1**). The access to `a[i][0]` triggers a cache miss and loads a 32-byte block containing `a[i][0]` through `a[i][3]`. The next three accesses (`[1]`, `[2]`, `[3]`) are guaranteed **cache hits**. This yields an average of **$1 / 4 = 0.25$ misses per access**.
-- **Column-wise traversal** (`a[0][j]`, `a[1][j]`, `a[2][j]`, ...): Each step jumps over an entire row of $N$ elements (**Stride-$N$**). When $N$ is large, every single access lands in a completely different cache block. The extra three `double`s brought into the cache on each miss are never used before the line is evicted, resulting in **$1.0$ miss per access (a 100% miss rate)**.
+- **Column-wise traversal** (`a[0][j]`, `a[1][j]`, `a[2][j]`, ...): Each step jumps over an entire row of $N$ elements (**Stride- $N$**). When $N$ is large, every single access lands in a completely different cache block. The extra three `double`s brought into the cache on each miss are never used before the line is evicted, resulting in **$1.0$ miss per access (a 100% miss rate)**.
 
 > **Why Do We Measure "Miss Rate" Instead of "Hit Rate"?**
 > Because a cache miss (~100 cycles) is two orders of magnitude slower than a cache hit (~1 cycle), even small changes in the miss rate cause dramatic performance swings. Suppose a hit takes 1 cycle and a miss penalty is 100 cycles:
@@ -121,7 +121,7 @@ for (int i = 0; i < n; i++) {
 - **Innermost Loop (`k` loop) Memory Analysis**:
   - `sum`: Held in a CPU register throughout the `k` loop $\rightarrow$ **0 memory accesses, 0.0 misses**.
   - `a[i][k]`: `i` is fixed while `k` increments by 1 $\rightarrow$ **Row-wise access (Stride-1)** $\rightarrow$ **$1/4 = \mathbf{0.25}$ misses/iter**.
-  - `b[k][j]`: `j` is fixed while `k` increments by 1 $\rightarrow$ **Column-wise access (Stride-$N$)** $\rightarrow$ **$\mathbf{1.00}$ miss/iter**.
+  - `b[k][j]`: `j` is fixed while `k` increments by 1 $\rightarrow$ **Column-wise access (Stride- $N$)** $\rightarrow$ **$\mathbf{1.00}$ miss/iter**.
 - **Total Misses per Inner Iteration**: $0.25 + 1.00 = \mathbf{1.25\text{ misses/iter}}$.
 *(Note: `jik` swaps only the outer two loops; its innermost `k` loop has the exact same access pattern and miss count.)*
 
@@ -169,8 +169,8 @@ for (int j = 0; j < n; j++) {
 
 - **Innermost Loop (`i` loop) Memory Analysis**:
   - `r` (`b[k][j]`): Held in a register $\rightarrow$ **0.0 misses**.
-  - `a[i][k]`: `k` is fixed while `i` increments by 1 $\rightarrow$ **Column-wise access (Stride-$N$)** $\rightarrow$ **$\mathbf{1.00}$ miss/iter**.
-  - `c[i][j]`: `j` is fixed while `i` increments by 1 $\rightarrow$ **Column-wise access (Stride-$N$)** $\rightarrow$ **$\mathbf{1.00}$ miss/iter**.
+  - `a[i][k]`: `k` is fixed while `i` increments by 1 $\rightarrow$ **Column-wise access (Stride- $N$)** $\rightarrow$ **$\mathbf{1.00}$ miss/iter**.
+  - `c[i][j]`: `j` is fixed while `i` increments by 1 $\rightarrow$ **Column-wise access (Stride- $N$)** $\rightarrow$ **$\mathbf{1.00}$ miss/iter**.
 - **Total Misses per Inner Iteration**: $1.00 + 1.00 = \mathbf{2.00\text{ misses/iter}}$.
 *(Note: `kji` shares the exact same innermost `i` loop and suffers the same **2.00 misses/iter**.)*
 
